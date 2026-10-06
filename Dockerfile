@@ -25,6 +25,7 @@ ARG INSTALL_GEMINI=true
 ARG INSTALL_ANTIGRAVITY=true
 ARG INSTALL_OPENCODE=true
 ARG INSTALL_CURSOR=true
+ARG INSTALL_HERMES=true
 
 # Dev tools
 ARG INSTALL_GH=true
@@ -39,11 +40,11 @@ ARG NODE_VERSION=--lts
 ARG PYTHON_VERSION=3.12
 ARG NVM_VERSION=0.40.4
 ARG GO_VERSION=1.26.1
-ARG CLAUDE_VERSION=2.1.226
-ARG CODEX_VERSION=0.147.0
-ARG COPILOT_VERSION=1.0.78
-ARG GEMINI_VERSION=0.54.4
-ARG OPENCODE_VERSION=1.18.15
+ARG CLAUDE_VERSION=2.1.291
+ARG CODEX_VERSION=0.160.1
+ARG COPILOT_VERSION=1.0.92
+ARG GEMINI_VERSION=0.62.0
+ARG OPENCODE_VERSION=1.18.34
 ARG DENO_VERSION=v2.7.12
 
 # ══════════════════════════════════════════════
@@ -92,6 +93,7 @@ RUN if [ "$INSTALL_GH" = "true" ]; then \
 # 2. User setup
 # ══════════════════════════════════════════════
 RUN useradd -m -s /bin/zsh devuser
+RUN mkdir -p /home/devuser/.config && chown -R devuser:devuser /home/devuser/.config
 WORKDIR /home/devuser
 USER devuser
 
@@ -185,6 +187,20 @@ RUN set -euxo pipefail && \
         curl https://cursor.com/install -fsS | bash; \
     fi
 
+# --- Hermes CLI ---
+RUN set -euxo pipefail && \
+    if [ "$INSTALL_HERMES" = "true" ]; then \
+        curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- \
+            --dir /home/devuser/.local/hermes-agent \
+            --hermes-home /home/devuser/.hermes-data; \
+    fi
+
+# --- Commmand Code (cmd) ---
+RUN set -euxo pipefail && \
+    if [ "$INSTALL_HERMES" = "true" ]; then \
+        bash -c "source ~/.nvm/nvm.sh && npm install -g command-code@latest"; \
+    fi
+
 # --- Playwright system deps (needs root for apt-get; npx from devuser's NVM) ---
 USER root
 RUN set -euxo pipefail && \
@@ -207,3 +223,4 @@ RUN echo 'export PATH="$HOME/.deno/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"'
 
 ENV SHELL="/bin/zsh"
 ENV TERM=xterm-256color
+ENV HERMES_HOME=/home/devuser/.hermes-data

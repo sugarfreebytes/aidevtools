@@ -93,7 +93,7 @@ if [ ! -d ".ai" ]; then
 fi
 
 # Persist AI tool configs between runs
-mkdir -p .ai/claude-home .ai/gemini-home .ai/codex-home .ai/copilot-home .ai/gh-home .ai/opencode-home .ai/cursor-home .ai/local-share-keyrings
+mkdir -p .ai/claude-home .ai/gemini-home .ai/codex-home .ai/copilot-home .ai/gh-home .ai/opencode-home .ai/cursor-home .ai/commandcode-home .ai/hermes-home .ai/local-share-keyrings
 [[ -f .ai/claude-home/claude.json ]] || echo '{}' > .ai/claude-home/claude.json
 
 echo "Starting aidevtools container ($IMAGE)..."
@@ -123,7 +123,15 @@ OPTIONAL_MOUNTS=(
 #  -p 8080:8080
 )
 
+# Hermes: persist DATA + AUTH (~/.hermes-data) across runs. The venv/code lives
+# under ~/.local/hermes-agent (set at image build with --dir) and the data dir is
+# installed with --hermes-home, so mounting the data dir here can never shadow
+# the Python runtime. Sessions (state.db + sessions/) and auth (auth.json, .env)
+# are what survive between `docker run`s; resume with `hermes --continue` or
+# `hermes --resume <id>`.
 docker run -it --rm \
+  -v "$(pwd)/.ai/hermes-home":/home/devuser/.hermes-data \
+  -v "$(pwd)/.ai/commandcode-home":/home/devuser/.commandcode \
   -v "$(pwd)":/home/devuser/repo \
   -v "$(pwd)/.ai/claude-home":/home/devuser/.claude \
   -v "$(pwd)/.ai/claude-home/claude.json":/home/devuser/.claude.json \

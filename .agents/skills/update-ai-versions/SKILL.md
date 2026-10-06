@@ -1,4 +1,5 @@
 ---
+name: update-ai-versions
 description: Look up the latest published versions of the AI coding assistants pinned in the Dockerfile and update the ARG lines in place.
 allowed-tools: Read, Edit, Bash(npm view *), Bash(curl *), WebFetch, WebSearch
 ---
